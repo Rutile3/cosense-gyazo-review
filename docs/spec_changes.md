@@ -284,3 +284,7 @@
 ## 2026-12-02 作者名とフッターの文字の太さ
 
 - 作者名と著作権表記に `fw-medium` を、フィードバックリンクに `fw-semibold` を適用した。
+
+## 2026-12-02 Bootstrap JavaScriptの読み込み削除
+
+- BootstrapのJavaScriptプラグインへの依存がないことを確認し、バンドルの読み込みを削除した。Bootstrap CSSの読み込みは維持した。
