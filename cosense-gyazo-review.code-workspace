@@ -1,8 +1,17 @@
 {
-	"folders": [
-		{
-			"path": "."
-		}
-	],
-	"settings": {}
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "[html][css][javascript]": {
+            "editor.defaultFormatter": "esbenp.prettier-vscode",
+            "editor.formatOnSave": true,
+            "editor.formatOnSaveMode": "file"
+        }
+    },
+    "extensions": {
+        "recommendations": ["esbenp.prettier-vscode"]
+    }
 }

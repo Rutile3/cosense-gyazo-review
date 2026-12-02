@@ -1,66 +1,276 @@
 <!doctype html>
 <html lang="ja">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-
-    <title>ツール名</title>
-    <link rel="icon" href="favicon.png" type="image/png" />
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="style.css">
-
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-501GNTE7BK"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-501GNTE7BK');
-    </script>
-</head>
-
-<body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-dark bg-brand shadow-sm">
-        <div class="container-md d-flex align-items-center">
-            <a href="./" class="navbar-brand fw-bold">ツール名</a>
-            <a href="https://link-hub.rutile3.com/" target="_blank" rel="noopener"
-                class="d-flex align-items-center text-decoration-none ms-auto">
-                <span class="text-white small ms-auto">by Rutile3</span>
-                <img src="avatar.png" alt="Avatar" class="avatar ms-2">
-            </a>
-        </div>
-    </header>
-
-    <main class="flex-fill container-md my-4">
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-light fw-semibold">ヘッダー</div>
-                    <div class="card-body">
-                        <textarea id="input" class="form-control mono" rows="20" placeholder="コンテンツ"></textarea>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light" />
+        <meta
+            name="description"
+            content="CosenseエクスポートからGyazo画像を抽出し、ブラウザで表示可否を確認するローカルツール"
+        />
+        <title>Cosense Gyazo 配信再開チェッカー</title>
+        <link rel="icon" href="favicon.png" type="image/png" />
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+            crossorigin="anonymous"
+        />
+        <link rel="stylesheet" href="style.css" />
+        <!-- 通常のページ閲覧のみを計測します。読み込んだデータは送信しません。 -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-501GNTE7BK"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+            gtag('js', new Date());
+            gtag('config', 'G-501GNTE7BK');
+        </script>
+    </head>
+    <body class="d-flex flex-column min-vh-100">
+        <header class="navbar navbar-dark bg-brand shadow-sm">
+            <div class="container-xl d-flex align-items-center">
+                <a href="https://github.com/Rutile3/cosense-gyazo-review" class="navbar-brand fw-bold"
+                    >Cosense Gyazo 配信再開チェッカー</a
+                >
+                <a
+                    href="https://link-hub.rutile3.com/"
+                    target="_blank"
+                    rel="noopener"
+                    class="d-flex align-items-center text-decoration-none ms-auto"
+                >
+                    <span class="text-white small ms-auto fw-medium">by Rutile3</span>
+                    <img src="avatar.png" alt="Avatar" class="avatar ms-2" />
+                </a>
+            </div>
+        </header>
+        <main class="flex-fill container-xl my-4">
+            <section class="card shadow-sm mb-4" aria-labelledby="input-heading">
+                <div id="input-expanded" class="card-body p-4">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <h1 id="input-heading" class="h3 mb-2">エクスポートJSONを読み込む</h1>
+                            <p class="text-secondary mb-0"
+                                >ファイルはこのブラウザ内だけで解析します。JSON本文やページ内容を外部へ送信・保存しません。</p
+                            >
+                        </div>
+                        <div class="col-lg-5">
+                            <label id="drop-zone" class="drop-zone" for="file-input" tabindex="0">
+                                <span class="drop-zone-title">ここにJSONをドロップ</span>
+                                <span class="small text-secondary">またはクリックしてファイルを選択</span>
+                                <input id="file-input" type="file" accept=".json,application/json" hidden />
+                            </label>
+                        </div>
+                    </div>
+                    <div id="message" class="alert mt-3 mb-0 d-none" role="alert" aria-live="polite"></div>
+                </div>
+                <div id="input-compact" class="card-body input-compact d-none">
+                    <div class="input-compact-header">
+                        <div>
+                            <p class="text-secondary small mb-1">読み込み中のプロジェクト</p>
+                            <h2 id="project-heading" class="h3 mb-1"></h2>
+                            <span id="input-summary" class="text-secondary"></span>
+                        </div>
+                        <button id="choose-another-file" type="button" class="btn btn-outline-secondary"
+                            >別のJSONを読み込む</button
+                        >
+                    </div>
+                    <div class="notice input-compact-notice" role="note">
+                        <strong>表示テスト結果は配信状態を保証しません。</strong>
+                        公開可否はGyazoで確認し、配信再開は手動で行ってください。
                     </div>
                 </div>
+            </section>
+            <section id="workspace" class="d-none" aria-labelledby="display-test-heading">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h3 id="display-test-heading" class="h5">表示テスト</h3>
+                        <p class="small text-secondary mb-2"
+                            >PNG・JPG・GIF・MP4を、シークレットブラウザまたはGyazo・Cosenseに未ログインのブラウザで検査してください。</p
+                        >
+                        <details class="test-details mb-3">
+                            <summary>判定方法と注意事項</summary>
+                            <ul class="small text-secondary mb-0 mt-2">
+                                <li
+                                    ><code>i.gyazo.com</code>
+                                    から各形式を読み込み、いずれかを表示できるか検査します。</li
+                                >
+                                <li>「表示できない」は、通信障害、アクセス制限、時間切れなどでも起こります。</li>
+                                <li>「表示できた」場合も代替画像の可能性があるため、プレビューを確認してください。</li>
+                            </ul>
+                        </details>
+                        <div class="test-summary-grid mb-3" aria-label="表示テスト件数">
+                            <button
+                                type="button"
+                                class="test-summary-card"
+                                data-test-filter="untested"
+                                aria-pressed="false"
+                            >
+                                <span>未判定</span>
+                                <strong id="test-count-untested">0</strong>
+                            </button>
+                            <button
+                                type="button"
+                                class="test-summary-card"
+                                data-test-filter="available"
+                                aria-pressed="false"
+                            >
+                                <span>表示できた</span>
+                                <strong id="test-count-available">0</strong>
+                            </button>
+                            <button
+                                type="button"
+                                class="test-summary-card"
+                                data-test-filter="unavailable"
+                                aria-pressed="false"
+                            >
+                                <span>表示できない</span>
+                                <strong id="test-count-unavailable">0</strong>
+                            </button>
+                            <button
+                                type="button"
+                                class="test-summary-card"
+                                data-test-filter="timeout"
+                                aria-pressed="false"
+                            >
+                                <span>時間切れ</span>
+                                <strong id="test-count-timeout">0</strong>
+                            </button>
+                        </div>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="test-scope" class="form-label">一括テストの対象</label>
+                                <select id="test-scope" class="form-select">
+                                    <option value="page">現在のページ</option>
+                                    <option value="filtered">絞り込み結果の全件</option>
+                                    <option value="all">抽出した全画像</option>
+                                </select>
+                            </div>
+                            <div class="col-md-7 test-actions">
+                                <div class="test-primary-actions">
+                                    <button id="start-display-test" type="button" class="btn btn-primary"
+                                        >対象を順次テスト</button
+                                    >
+                                    <button
+                                        id="stop-display-test"
+                                        type="button"
+                                        class="btn btn-outline-secondary d-none"
+                                        disabled
+                                        >テストを停止</button
+                                    >
+                                </div>
+                                <div class="test-secondary-actions">
+                                    <button id="export-csv" type="button" class="btn btn-outline-secondary"
+                                        >表示テスト結果をCSV出力</button
+                                    >
+                                    <button
+                                        id="clear-display-test-results"
+                                        type="button"
+                                        class="btn btn-outline-danger"
+                                        disabled
+                                        >保存済み結果を消去</button
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                        <div id="test-progress" class="test-progress d-none" aria-live="polite">
+                            <progress id="test-progress-bar" value="0" max="1"></progress>
+                            <span id="test-progress-text" class="small"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card shadow-sm">
+                    <div class="card-body border-bottom">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="search" class="form-label">検索</label>
+                                <input
+                                    id="search"
+                                    type="search"
+                                    class="form-control"
+                                    placeholder="画像ID・ページ名・該当行を検索"
+                                />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="test-result-filter" class="form-label">表示テスト結果</label>
+                                <select id="test-result-filter" class="form-select">
+                                    <option value="all">すべて</option>
+                                    <option value="untested">未判定</option>
+                                    <option value="available">表示できた</option>
+                                    <option value="unavailable">表示できない</option>
+                                    <option value="timeout">時間切れ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="page-size" class="form-label">表示件数</label>
+                                <select id="page-size" class="form-select">
+                                    <option value="10">10件</option>
+                                    <option value="20" selected>20件</option>
+                                    <option value="50">50件</option>
+                                    <option value="100">100件</option>
+                                    <option value="all">全件</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 text-md-end">
+                                <span id="visible-count" class="small text-secondary"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <nav id="top-pagination" class="pagination-bar" aria-label="結果一覧上部のページ送り">
+                        <div class="pagination-actions">
+                            <button id="top-first-page" type="button" class="btn btn-outline-secondary">先頭へ</button>
+                            <button id="top-previous-page" type="button" class="btn btn-outline-secondary">前へ</button>
+                        </div>
+                        <span id="top-page-info" class="small text-secondary" aria-live="polite"></span>
+                        <div class="pagination-actions">
+                            <button id="top-next-page" type="button" class="btn btn-outline-secondary">次へ</button>
+                            <button id="top-last-page" type="button" class="btn btn-outline-secondary">末尾へ</button>
+                        </div>
+                    </nav>
+                    <div id="result-table-container" class="result-table-container">
+                        <table class="result-table">
+                            <caption class="result-table-caption">抽出したGyazo画像と表示テスト結果</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">画像ID</th>
+                                    <th scope="col">掲載元</th>
+                                    <th scope="col">表示テスト結果</th>
+                                    <th scope="col">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="image-list" class="image-list" aria-live="polite"></tbody>
+                        </table>
+                    </div>
+                    <div id="empty-filter" class="empty-state d-none">条件に一致する画像はありません。</div>
+                    <nav id="bottom-pagination" class="pagination-bar" aria-label="結果一覧下部のページ送り">
+                        <div class="pagination-actions">
+                            <button id="first-page" type="button" class="btn btn-outline-secondary">先頭へ</button>
+                            <button id="previous-page" type="button" class="btn btn-outline-secondary">前へ</button>
+                        </div>
+                        <span id="page-info" class="small text-secondary" aria-live="polite"></span>
+                        <div class="pagination-actions">
+                            <button id="next-page" type="button" class="btn btn-outline-secondary">次へ</button>
+                            <button id="last-page" type="button" class="btn btn-outline-secondary">末尾へ</button>
+                        </div>
+                    </nav>
+                </div>
+            </section>
+        </main>
+        <footer class="py-3 bg-brand text-white">
+            <div class="container-xl small d-flex flex-column flex-sm-row justify-content-sm-between gap-1">
+                <span class="fw-medium">© 2026 Rutile3</span>
+                <a
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSdkCNtwiFneyPwpUewOZgqvZr6_-kfLQG428WMq1EK4Km0inQ/viewform?usp=pp_url&amp;entry.1006266992=Cosense+Gyazo+%E9%85%8D%E4%BF%A1%E5%86%8D%E9%96%8B%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC"
+                    target="_blank"
+                    rel="noopener"
+                    class="text-white fw-semibold"
+                    >フィードバック</a
+                >
             </div>
-        </div>
-    </main>
-
-    <footer class="py-3 bg-brand text-white">
-        <div class="container-md small d-flex flex-column flex-sm-row justify-content-sm-between gap-1">
-            <span>© 2025 Rutile3</span>
-            <a href="https://docs.google.com/forms/d/e/1FAIpQLSdZi21BbOmTiuOlzpjJSE-ptDKiHBHucX5AawyzjP9647AKfg/viewform?usp=dialog"
-                target="_blank" rel="noopener" class="text-white">フィードバック</a>
-        </div>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-        crossorigin="anonymous"></script>
-    <script src="app.js"></script>
-</body>
-
+        </footer>
+        <script src="core.js"></script>
+        <script src="display-test.js"></script>
+        <script src="app.js"></script>
+    </body>
 </html>
