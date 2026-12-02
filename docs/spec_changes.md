@@ -267,3 +267,8 @@
 
 - `.editorconfig` を追加し、UTF-8・LF・スペース4字・末尾改行を基本設定とした。
 - `.gitattributes` を追加し、Gitがテキストと判定したファイルの改行コードをLFに統一した。
+
+## 2026-12-02 VS Codeでの保存時整形
+
+- VS CodeワークスペースでHTML・CSS・JavaScriptの保存時にPrettierを実行するようにし、拡張機能を推奨に追加した。
+- PrettierはEditorConfigのインデントと改行設定を引き継ぎ、JavaScriptの引用符・文末・末尾カンマとHTMLの空白の扱いを設定した。
