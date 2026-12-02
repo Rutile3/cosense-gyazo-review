@@ -23,10 +23,7 @@
         createCsvText
     } = window.CosenseGyazoReviewCore;
     if (!window.CosenseGyazoReviewDisplayTest) throw new Error('display-test.jsをapp.jsより先に読み込んでください。');
-    const {
-        getDisplayImageUrl,
-        createMediaTest
-    } = window.CosenseGyazoReviewDisplayTest;
+    const { getDisplayImageUrl, createMediaTest } = window.CosenseGyazoReviewDisplayTest;
 
     /**
      * @typedef {Object} CosenseExport
@@ -117,7 +114,8 @@
      */
     function getRequiredElement(id) {
         const element = document.getElementById(id);
-        if (!element) throw new Error(`必要な画面要素（#${id}）が見つかりません。index.htmlとapp.jsのIDを確認してください。`);
+        if (!element)
+            throw new Error(`必要な画面要素（#${id}）が見つかりません。index.htmlとapp.jsのIDを確認してください。`);
         return element;
     }
 
@@ -166,7 +164,7 @@
         testProgressBar: getRequiredElement('test-progress-bar'),
         testProgressText: getRequiredElement('test-progress-text'),
         testCounts: Object.fromEntries(
-            DISPLAY_TEST_SUMMARY_KEYS.map(key => [key, getRequiredElement(`test-count-${key}`)])
+            DISPLAY_TEST_SUMMARY_KEYS.map((key) => [key, getRequiredElement(`test-count-${key}`)])
         ),
         testFilterButtons: Array.from(document.querySelectorAll('[data-test-filter]'))
     };
@@ -248,10 +246,7 @@
     function initializeProjectState(projectName, images) {
         state.currentProject = projectName;
         state.images = images;
-        state.displayTestResults = loadDisplayTestResults(
-            projectName,
-            new Set(images.map(image => image.id))
-        );
+        state.displayTestResults = loadDisplayTestResults(projectName, new Set(images.map((image) => image.id)));
         state.displayPreviewUrls = {};
         state.expandedSourceImageIds.clear();
         state.expandedDisplayTestImageIds.clear();
@@ -284,9 +279,9 @@
      * @returns {string}
      */
     function formatBatchResultCounts(counts) {
-        return DISPLAY_TEST_OUTCOME_KEYS
-            .map(key => `${DISPLAY_TEST_RESULT_CONFIG[key].label} ${counts[key]}`)
-            .join('、');
+        return DISPLAY_TEST_OUTCOME_KEYS.map((key) => `${DISPLAY_TEST_RESULT_CONFIG[key].label} ${counts[key]}`).join(
+            '、'
+        );
     }
 
     /**
@@ -314,7 +309,7 @@
      */
     function saveDisplayTestResults() {
         const minimal = {};
-        state.images.forEach(image => {
+        state.images.forEach((image) => {
             const value = state.displayTestResults[image.id];
             if (value && isStoredDisplayTestResult(value.result)) {
                 minimal[image.id] = { result: value.result, testedAt: value.testedAt };
@@ -324,7 +319,10 @@
         try {
             localStorage.setItem(getTestStorageKey(state.currentProject), JSON.stringify(minimal));
         } catch (error) {
-            showMessage('表示テスト結果をブラウザに保存できませんでした。ブラウザの保存設定を確認してください。', 'warning');
+            showMessage(
+                '表示テスト結果をブラウザに保存できませんでした。ブラウザの保存設定を確認してください。',
+                'warning'
+            );
         }
     }
 
@@ -363,9 +361,10 @@
     function createDisplayTestResultElement(image, result, isTesting) {
         const resultBox = document.createElement('div');
         resultBox.className = 'display-test-result small';
-        resultBox.dataset.result = isTesting ? 'testing' : (result ? result.result : 'untested');
+        resultBox.dataset.result = isTesting ? 'testing' : result ? result.result : 'untested';
         const resultLabel = document.createElement('strong');
-        const formatLabel = result && result.result === 'available' && result.format ? `（${result.format.toUpperCase()}）` : '';
+        const formatLabel =
+            result && result.result === 'available' && result.format ? `（${result.format.toUpperCase()}）` : '';
         const resultDefinition = getDisplayTestResultDefinition(result?.result) || DISPLAY_TEST_RESULT_CONFIG.untested;
         resultLabel.textContent = isTesting ? '判定中…' : `${resultDefinition.label}${formatLabel}`;
         if (!result) {
@@ -432,7 +431,7 @@
         button.type = 'button';
         button.className = 'btn btn-outline-secondary';
         button.disabled = isTesting || Boolean(state.batchRun);
-        button.textContent = isTesting ? 'テスト中…' : (state.batchRun ? '一括テスト中' : '表示テスト');
+        button.textContent = isTesting ? 'テスト中…' : state.batchRun ? '一括テスト中' : '表示テスト';
         button.addEventListener('click', () => runSingleDisplayTest(image));
         return button;
     }
@@ -463,7 +462,7 @@
         sourceSummary.textContent = `掲載元 ${image.sources.length}件`;
         const list = document.createElement('ul');
         list.className = 'source-list';
-        image.sources.forEach(source => list.append(createSourceElement(source)));
+        image.sources.forEach((source) => list.append(createSourceElement(source)));
         sourceDetails.append(sourceSummary, list);
         const sourceSession = state.sessionVersion;
         sourceDetails.addEventListener('toggle', () => {
@@ -493,7 +492,12 @@
 
     /** DOMの入力値を純粋な一覧計算へ渡し、現在の表示内容を返す。 */
     function getCurrentListView() {
-        const filtered = filterImages(state.images, state.displayTestResults, elements.search.value, elements.testResultFilter.value);
+        const filtered = filterImages(
+            state.images,
+            state.displayTestResults,
+            elements.search.value,
+            elements.testResultFilter.value
+        );
         const requestedPageSize = elements.pageSize.value === 'all' ? null : Number(elements.pageSize.value);
         return { filtered, ...paginateImages(filtered, requestedPageSize, state.currentPage) };
     }
@@ -519,15 +523,16 @@
         const view = getCurrentListView();
         setCurrentPage(view.page);
         const fragment = document.createDocumentFragment();
-        view.items.forEach(image => fragment.append(createImageElement(image)));
+        view.items.forEach((image) => fragment.append(createImageElement(image)));
         elements.imageList.replaceChildren(fragment);
         elements.resultTableContainer.classList.toggle('d-none', view.filtered.length === 0);
         elements.emptyFilter.classList.toggle('d-none', view.filtered.length !== 0);
-        elements.visibleCount.textContent = view.filtered.length === 0
-            ? `0 / ${state.images.length}件`
-            : `${view.start + 1}〜${view.start + view.items.length} / ${view.filtered.length}件`;
+        elements.visibleCount.textContent =
+            view.filtered.length === 0
+                ? `0 / ${state.images.length}件`
+                : `${view.start + 1}〜${view.start + view.items.length} / ${view.filtered.length}件`;
         const hidePagination = view.filtered.length === 0 || elements.pageSize.value === 'all';
-        elements.paginationControls.forEach(controls => {
+        elements.paginationControls.forEach((controls) => {
             controls.container.classList.toggle('d-none', hidePagination);
             controls.info.textContent = `${view.page} / ${view.totalPages}ページ`;
             controls.first.disabled = state.currentPage === 1;
@@ -540,7 +545,7 @@
     }
     function updateDisplayTestSummary() {
         const counts = createResultCounts(DISPLAY_TEST_SUMMARY_KEYS);
-        state.images.forEach(image => {
+        state.images.forEach((image) => {
             const result = state.displayTestResults[image.id];
             const key = result && isStoredDisplayTestResult(result.result) ? result.result : 'untested';
             counts[key] += 1;
@@ -549,12 +554,11 @@
             elements.testCounts[key].textContent = value;
         });
         const storedResultCount = state.images.length - counts.untested;
-        elements.clearDisplayTestResults.disabled = storedResultCount === 0
-            || Boolean(state.batchRun)
-            || state.activeTestRequests.size > 0;
+        elements.clearDisplayTestResults.disabled =
+            storedResultCount === 0 || Boolean(state.batchRun) || state.activeTestRequests.size > 0;
     }
     function updateTestFilterButtons() {
-        elements.testFilterButtons.forEach(button => {
+        elements.testFilterButtons.forEach((button) => {
             const isActive = elements.testResultFilter.value === button.dataset.testFilter;
             button.classList.toggle('is-active', isActive);
             button.setAttribute('aria-pressed', String(isActive));
@@ -562,7 +566,11 @@
     }
     function refreshDisplayTestUi(imageId) {
         updateDisplayTestSummary();
-        if (elements.testResultFilter.value !== 'all' || getCurrentListView().items.some(image => image.id === imageId)) renderList();
+        if (
+            elements.testResultFilter.value !== 'all' ||
+            getCurrentListView().items.some((image) => image.id === imageId)
+        )
+            renderList();
         else updateTestScopeButton();
     }
 
@@ -650,7 +658,7 @@
      */
     function applyDisplayTestOutcome(image, requestId, requestSession, runId, outcome) {
         clearDisplayTestRequest(image.id, requestId);
-        const isCurrent = requestSession === state.sessionVersion && state.images.some(item => item.id === image.id);
+        const isCurrent = requestSession === state.sessionVersion && state.images.some((item) => item.id === image.id);
         if (isCurrent && isStoredDisplayTestResult(outcome.result)) {
             recordDisplayTestOutcome(image.id, outcome);
             if (runId === null) saveDisplayTestResults();
@@ -682,7 +690,9 @@
         state.testingImageIds.add(image.id);
         if (runId === null) refreshDisplayTestUi(image.id);
         else scheduleBatchUiRefresh();
-        return mediaTest.promise.then(outcome => applyDisplayTestOutcome(image, mediaTest.requestId, requestSession, runId, outcome));
+        return mediaTest.promise.then((outcome) =>
+            applyDisplayTestOutcome(image, mediaTest.requestId, requestSession, runId, outcome)
+        );
     }
     function runSingleDisplayTest(image) {
         performDisplayTest(image, null);
@@ -751,7 +761,7 @@
         const run = state.batchRun;
         if (!run) return;
         run.stopped = true;
-        state.activeTestRequests.forEach(request => {
+        state.activeTestRequests.forEach((request) => {
             if (request.runId === run.id) request.cancel();
         });
         state.batchRun = null;
@@ -768,7 +778,7 @@
         flushPendingBatchUpdates({ refreshUi: false });
         state.sessionVersion += 1;
         if (state.batchRun) state.batchRun.stopped = true;
-        state.activeTestRequests.forEach(request => request.cancel());
+        state.activeTestRequests.forEach((request) => request.cancel());
         state.activeTestRequests.clear();
         state.testingImageIds.clear();
         state.batchRun = null;
@@ -783,7 +793,10 @@
     function loadExport(data) {
         validateExport(data);
         const extracted = extractImages(data);
-        if (extracted.length === 0) throw new Error('有効なGyazo画像URLが見つかりませんでした。32桁の画像IDを含むURLがあるか確認してください。');
+        if (extracted.length === 0)
+            throw new Error(
+                '有効なGyazo画像URLが見つかりませんでした。32桁の画像IDを含むURLがあるか確認してください。'
+            );
         initializeProjectState(data.name, extracted);
         elements.projectHeading.textContent = data.displayName || data.name;
         elements.search.value = '';
@@ -858,21 +871,24 @@
     /** 現在のプロジェクトに保存された表示テスト結果を確認後に消去する。 */
     function clearStoredDisplayTestResults() {
         if (!state.currentProject || state.batchRun || state.activeTestRequests.size > 0) return;
-        const storedResultCount = state.images.filter(image => {
+        const storedResultCount = state.images.filter((image) => {
             const result = state.displayTestResults[image.id];
             return result && isStoredDisplayTestResult(result.result);
         }).length;
         if (storedResultCount === 0) return;
         const confirmed = window.confirm(
-            '現在読み込んでいるプロジェクトの保存済み表示テスト結果をすべて消去し、未判定に戻します。\n\n'
-            + 'この操作は元に戻せません。よろしいですか？'
+            '現在読み込んでいるプロジェクトの保存済み表示テスト結果をすべて消去し、未判定に戻します。\n\n' +
+                'この操作は元に戻せません。よろしいですか？'
         );
         if (!confirmed) return;
         flushPendingBatchUpdates({ refreshUi: false });
         try {
             localStorage.removeItem(getTestStorageKey(state.currentProject));
         } catch (error) {
-            showMessage('保存済みの表示テスト結果を消去できませんでした。ブラウザの保存設定を確認してください。', 'warning');
+            showMessage(
+                '保存済みの表示テスト結果を消去できませんでした。ブラウザの保存設定を確認してください。',
+                'warning'
+            );
             return;
         }
         resetDisplayTestResults();
@@ -923,34 +939,41 @@
 
     /** 画面上の操作要素へイベントを登録する。初期化時に1回だけ呼び出す。 */
     function bindEvents() {
-        elements.fileInput.addEventListener('change', event => handleFile(event.target.files[0]));
+        elements.fileInput.addEventListener('change', (event) => handleFile(event.target.files[0]));
         elements.chooseAnotherFile.addEventListener('click', () => elements.fileInput.click());
-        elements.dropZone.addEventListener('keydown', event => {
+        elements.dropZone.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
                 elements.fileInput.click();
             }
         });
-        ['dragenter', 'dragover'].forEach(type => elements.dropZone.addEventListener(type, event => {
-            event.preventDefault();
-            elements.dropZone.classList.add('is-dragging');
-        }));
-        ['dragleave', 'drop'].forEach(type => elements.dropZone.addEventListener(type, event => {
-            event.preventDefault();
-            elements.dropZone.classList.remove('is-dragging');
-        }));
-        elements.dropZone.addEventListener('drop', event => handleFile(event.dataTransfer.files[0]));
+        ['dragenter', 'dragover'].forEach((type) =>
+            elements.dropZone.addEventListener(type, (event) => {
+                event.preventDefault();
+                elements.dropZone.classList.add('is-dragging');
+            })
+        );
+        ['dragleave', 'drop'].forEach((type) =>
+            elements.dropZone.addEventListener(type, (event) => {
+                event.preventDefault();
+                elements.dropZone.classList.remove('is-dragging');
+            })
+        );
+        elements.dropZone.addEventListener('drop', (event) => handleFile(event.dataTransfer.files[0]));
         elements.search.addEventListener('input', scheduleSearchRender);
         elements.testResultFilter.addEventListener('change', resetPageAndRender);
-        elements.testFilterButtons.forEach(button => button.addEventListener('click', () => {
-            elements.testResultFilter.value = elements.testResultFilter.value === button.dataset.testFilter ? 'all' : button.dataset.testFilter;
-            resetPageAndRender();
-        }));
+        elements.testFilterButtons.forEach((button) =>
+            button.addEventListener('click', () => {
+                elements.testResultFilter.value =
+                    elements.testResultFilter.value === button.dataset.testFilter ? 'all' : button.dataset.testFilter;
+                resetPageAndRender();
+            })
+        );
         elements.pageSize.addEventListener('change', resetPageAndRender);
         elements.testScope.addEventListener('change', updateTestScopeButton);
         elements.startDisplayTest.addEventListener('click', startBatchDisplayTest);
         elements.stopDisplayTest.addEventListener('click', stopBatchDisplayTest);
-        elements.paginationControls.forEach(controls => {
+        elements.paginationControls.forEach((controls) => {
             controls.first.addEventListener('click', moveToFirstPage);
             controls.previous.addEventListener('click', moveToPreviousPage);
             controls.next.addEventListener('click', moveToNextPage);
@@ -973,4 +996,4 @@
         isValidDisplayTestResult
     });
     bindEvents();
-}());
+})();

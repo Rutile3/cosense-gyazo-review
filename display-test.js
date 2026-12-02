@@ -42,9 +42,11 @@
     function createMediaTest(imageId) {
         const requestId = ++requestSequence;
         const loaders = [];
-        const testUrls = Object.fromEntries(DISPLAY_FORMATS.map(format => [format, getDisplayImageUrl(imageId, format, requestId)]));
+        const testUrls = Object.fromEntries(
+            DISPLAY_FORMATS.map((format) => [format, getDisplayImageUrl(imageId, format, requestId)])
+        );
         let cancel = () => {};
-        const promise = new Promise(resolve => {
+        const promise = new Promise((resolve) => {
             let errorCount = 0;
             let settled = false;
             let timer;
@@ -74,7 +76,7 @@
                 resolve(outcome);
             };
             cancel = () => finish('cancelled');
-            DISPLAY_FORMATS.forEach(format => {
+            DISPLAY_FORMATS.forEach((format) => {
                 const isVideo = format === 'mp4';
                 const loader = isVideo ? document.createElement('video') : new Image();
                 loaders.push({ element: loader, isVideo });
@@ -101,4 +103,4 @@
         getDisplayImageUrl,
         createMediaTest
     });
-}());
+})();

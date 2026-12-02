@@ -272,3 +272,7 @@
 
 - VS CodeワークスペースでHTML・CSS・JavaScriptの保存時にPrettierを実行するようにし、拡張機能を推奨に追加した。
 - PrettierはEditorConfigのインデントと改行設定を引き継ぎ、JavaScriptの引用符・文末・末尾カンマとHTMLの空白の扱いを設定した。
+
+## 2026-12-02 ソースコードとMarkdown文書の整形
+
+- リポジトリのPrettier設定を適用し、HTML・CSS・JavaScriptとMarkdown文書の書式を整えた。

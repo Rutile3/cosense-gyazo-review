@@ -60,16 +60,17 @@
         timeout: Object.freeze({ label: '時間切れ', stored: true, includeInSummary: true })
     });
     const DISPLAY_TEST_SUMMARY_KEYS = Object.freeze(
-        Object.keys(DISPLAY_TEST_RESULT_CONFIG).filter(key => DISPLAY_TEST_RESULT_CONFIG[key].includeInSummary)
+        Object.keys(DISPLAY_TEST_RESULT_CONFIG).filter((key) => DISPLAY_TEST_RESULT_CONFIG[key].includeInSummary)
     );
     const DISPLAY_TEST_OUTCOME_KEYS = Object.freeze(
-        Object.keys(DISPLAY_TEST_RESULT_CONFIG).filter(key => DISPLAY_TEST_RESULT_CONFIG[key].stored)
+        Object.keys(DISPLAY_TEST_RESULT_CONFIG).filter((key) => DISPLAY_TEST_RESULT_CONFIG[key].stored)
     );
     /** @type {ReadonlyArray<DisplayTestFormat>} */
     const DISPLAY_FORMATS = Object.freeze(['png', 'jpg', 'gif', 'mp4']);
     const CSV_HEADER = Object.freeze(['画像ID', '確認用URL', '表示テスト結果', '検査日時', '掲載元ページ']);
     const CSV_FORMULA_PREFIX_PATTERN = /^[=+\-@\t\r\n]/;
-    const GYAZO_PATTERN = /https?:\/\/(?:i\.)?gyazo\.com\/([a-f0-9]{32})(?![a-f0-9])(?:\.[a-z0-9]+)?(?:[?#][^\s\]\[<>"']*)?/gi;
+    const GYAZO_PATTERN =
+        /https?:\/\/(?:i\.)?gyazo\.com\/([a-f0-9]{32})(?![a-f0-9])(?:\.[a-z0-9]+)?(?:[?#][^\s\]\[<>"']*)?/gi;
 
     /**
      * 表示テスト結果名に対応する定義を返す。
@@ -95,7 +96,7 @@
      * @returns {Record<string, number>}
      */
     function createResultCounts(keys) {
-        return Object.fromEntries(keys.map(key => [key, 0]));
+        return Object.fromEntries(keys.map((key) => [key, 0]));
     }
 
     /**
@@ -116,14 +117,25 @@
      * @throws {Error} 必須項目が不足している場合
      */
     function validateExport(data) {
-        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('JSONの最上位がオブジェクトではありません。Cosenseのプロジェクトエクスポートを選択してください。');
-        if (typeof data.name !== 'string' || data.name.trim() === '') throw new Error('プロジェクト名（name）が見つかりません。Cosenseの通常のエクスポート形式か確認してください。');
-        if (!Array.isArray(data.pages)) throw new Error('pages配列が見つかりません。Cosenseの通常のエクスポート形式か確認してください。');
-        if (
-            data.pages.some(page => !page || typeof page.title !== 'string' || !Array.isArray(page.lines))
-        ) throw new Error('titleまたはlinesを持たないページがあります。エクスポート形式を確認してください。');
-        const invalidLine = data.pages.some(page => page.lines.some(line => typeof line !== 'string' && (!line || typeof line.text !== 'string')));
-        if (invalidLine) throw new Error('文字列またはtextを持つオブジェクトではない行があります。エクスポート形式を確認してください。');
+        if (!data || typeof data !== 'object' || Array.isArray(data))
+            throw new Error(
+                'JSONの最上位がオブジェクトではありません。Cosenseのプロジェクトエクスポートを選択してください。'
+            );
+        if (typeof data.name !== 'string' || data.name.trim() === '')
+            throw new Error(
+                'プロジェクト名（name）が見つかりません。Cosenseの通常のエクスポート形式か確認してください。'
+            );
+        if (!Array.isArray(data.pages))
+            throw new Error('pages配列が見つかりません。Cosenseの通常のエクスポート形式か確認してください。');
+        if (data.pages.some((page) => !page || typeof page.title !== 'string' || !Array.isArray(page.lines)))
+            throw new Error('titleまたはlinesを持たないページがあります。エクスポート形式を確認してください。');
+        const invalidLine = data.pages.some((page) =>
+            page.lines.some((line) => typeof line !== 'string' && (!line || typeof line.text !== 'string'))
+        );
+        if (invalidLine)
+            throw new Error(
+                '文字列またはtextを持つオブジェクトではない行があります。エクスポート形式を確認してください。'
+            );
     }
 
     /**
@@ -144,24 +156,26 @@
      */
     function extractImages(data) {
         const imageMap = new Map();
-        data.pages.forEach(page => page.lines.forEach((line, lineIndex) => {
-            const lineText = typeof line === 'string' ? line : line.text;
-            GYAZO_PATTERN.lastIndex = 0;
-            let match;
-            const idsOnLine = new Set();
-            while ((match = GYAZO_PATTERN.exec(lineText)) !== null) {
-                const id = match[1].toLowerCase();
-                if (idsOnLine.has(id)) continue;
-                idsOnLine.add(id);
-                if (!imageMap.has(id)) imageMap.set(id, { id, url: `https://gyazo.com/${id}`, sources: [] });
-                imageMap.get(id).sources.push({
-                    pageTitle: page.title,
-                    lineText,
-                    lineNumber: lineIndex + 1,
-                    pageUrl: getCosensePageUrl(data.name, page.title)
-                });
-            }
-        }));
+        data.pages.forEach((page) =>
+            page.lines.forEach((line, lineIndex) => {
+                const lineText = typeof line === 'string' ? line : line.text;
+                GYAZO_PATTERN.lastIndex = 0;
+                let match;
+                const idsOnLine = new Set();
+                while ((match = GYAZO_PATTERN.exec(lineText)) !== null) {
+                    const id = match[1].toLowerCase();
+                    if (idsOnLine.has(id)) continue;
+                    idsOnLine.add(id);
+                    if (!imageMap.has(id)) imageMap.set(id, { id, url: `https://gyazo.com/${id}`, sources: [] });
+                    imageMap.get(id).sources.push({
+                        pageTitle: page.title,
+                        lineText,
+                        lineNumber: lineIndex + 1,
+                        pageUrl: getCosensePageUrl(data.name, page.title)
+                    });
+                }
+            })
+        );
         return Array.from(imageMap.values()).sort((a, b) => a.id.localeCompare(b.id));
     }
 
@@ -175,11 +189,11 @@
      */
     function filterImages(imageItems, testResults, query, testResultFilter) {
         const normalizedQuery = query.trim().toLocaleLowerCase('ja');
-        return imageItems.filter(image => {
+        return imageItems.filter((image) => {
             const imageResult = testResults[image.id]?.result || 'untested';
             if (testResultFilter !== 'all' && imageResult !== testResultFilter) return false;
             if (!normalizedQuery) return true;
-            return [image.id, ...image.sources.flatMap(source => [source.pageTitle, source.lineText])]
+            return [image.id, ...image.sources.flatMap((source) => [source.pageTitle, source.lineText])]
                 .join('\n')
                 .toLocaleLowerCase('ja')
                 .includes(normalizedQuery);
@@ -227,15 +241,16 @@
      * @returns {string[][]}
      */
     function createCsvRows(imageItems, testResults) {
-        return imageItems.map(image => {
+        return imageItems.map((image) => {
             const testResult = testResults[image.id];
-            const resultDefinition = getDisplayTestResultDefinition(testResult?.result) || DISPLAY_TEST_RESULT_CONFIG.untested;
+            const resultDefinition =
+                getDisplayTestResultDefinition(testResult?.result) || DISPLAY_TEST_RESULT_CONFIG.untested;
             return [
                 image.id,
                 image.url,
                 resultDefinition.label,
                 testResult ? testResult.testedAt : '',
-                Array.from(new Set(image.sources.map(source => source.pageTitle))).join(' / ')
+                Array.from(new Set(image.sources.map((source) => source.pageTitle))).join(' / ')
             ];
         });
     }
@@ -246,10 +261,7 @@
      * @returns {string}
      */
     function createCsvText(rows) {
-        return '\uFEFF' + [
-            CSV_HEADER,
-            ...rows
-        ].map(row => row.map(csvEscape).join(',')).join('\r\n');
+        return '\uFEFF' + [CSV_HEADER, ...rows].map((row) => row.map(csvEscape).join(',')).join('\r\n');
     }
 
     window.CosenseGyazoReviewCore = Object.freeze({
@@ -271,4 +283,4 @@
         createCsvRows,
         createCsvText
     });
-}());
+})();
